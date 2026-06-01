@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toolvia - Premium Multi-Tools Platform</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#111827',
+                        accent: '#4F46E5',
+                        secondary: '#06B6D4',
+                        dark: {
+                            900: '#0B1120',
+                            800: '#111827',
+                            700: '#1F2937',
+                        }
+                    },
+                    animation: {
+                        'gradient': 'gradient 8s linear infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        gradient: {
+                            '0%, 100%': { backgroundPosition: '0% 50%' },
+                            '50%': { backgroundPosition: '100% 50%' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            overflow-x: hidden;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        
+        .dark ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        
+        /* Gradient Text */
+        .gradient-text {
+            background: linear-gradient(135deg, #4F46E5 0%, #06B6D4 50%, #4F46E5 100%);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradient 8s linear infinite;
+        }
+        
+        /* Glass Effect */
+        .glass {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        
+        /* Card Hover Glow */
+        .card-glow {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card-glow::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(79, 70, 229, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .card-glow:hover::before {
+            left: 100%;
+        }
+        
+        /* Magnetic Button */
+        .magnetic-btn {
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* Floating Animation */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        .floating-delayed {
+            animation: float 6s ease-in-out infinite;
+            animation-delay: 1s;
+        }
+        
+        /* Smooth Reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Search Dropdown */
+        .search-dropdown {
+            transform-origin: top center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* Tool Card Hover */
+        .tool-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .tool-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .dark .tool-card:hover {
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Category Card */
+        .category-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .category-card:hover {
+            transform: translateY(-8px);
+        }
+        
+        /* Loading Spinner */
+        .spinner {
+            border: 3px solid rgba(79, 70, 229, 0.1);
+            border-top-color: #4F46E5;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Mobile Menu */
+        .mobile-menu {
+            transform: translateX(-100%);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .mobile-menu.active {
+            transform: translateX(0);
+        }
+        
+        /* Background Grid Pattern */
+        .bg-grid {
+            background-image: 
+                linear-gradient(to right, rgba(79, 70, 229, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(79, 70, 229, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        
+        /* Blob Animation */
+        .blob {
+            border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+            animation: blob 8s ease-in-out infinite;
+        }
+        
+        @keyframes blob {
+            0%, 100% { border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; }
+            25% { border-radius: 58% 42% 75% 25% / 76% 46% 54% 24%; }
+            50% { border-radius: 50% 50% 33% 67% / 55% 27% 73% 45%; }
+            75% { border-radius: 33% 67% 58% 42% / 63% 68% 32% 37%; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-dark-900 text-gray-900 dark:text-gray-100 transition-colors duration-300">
+    
+    <!-- Navbar -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 glass bg-white/80 dark:bg-dark-900/80 border-b border-gray-200/50 dark:border-gray-800/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 md:h-20">
+                <!-- Logo -->
+                <div class="flex items-center space-x-2">
+                    <div class="w-10 h-10 bg-gradient-to-br from-accent to-secondary rounded-[4px] flex items-center justify-center">
+                        <i class="fas fa-bolt text-white text-lg"></i>
+                    </div>
+                    <span class="text-xl font-bold tracking-tight">Toolvia</span>
+                </div>
+                
+                <!-- Desktop Navigation -->
+                <div class="hidden lg:flex items-center space-x-8">
+                    <div class="relative group">
+                        <button class="flex items-center space-x-1 text-sm font-medium hover:text-accent transition-colors">
+                            <span>Categories</span>
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </button>
+                        <div class="absolute top-full left-0 mt-2 w-64 bg-white dark:bg-dark-800 rounded-[6px] shadow-xl border border-gray-200 dark:border-gray-700 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform origin-top">
+                            <div class="py-2">
+                                <a href="#pdf-tools" class="block px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-dark-700 transition-colors">PDF Tools</a>
+                                <a href="#calculators" class="block px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-dark-700 transition-colors">Calculators</a>
+                                <a href="#image-tools" class="block px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-dark-700 transition-colors">Image Tools</a>
+                                <a href="#text-tools" class="block px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-dark-700 transition-colors">Text Tools</a>
+                                <a href="#developer-tools" class="block px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-dark-700 transition-colors">Developer Tools</a>
+                                <a href="#finance-tools" class="block px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-dark-700 transition-colors">Finance Tools</a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <a href="#featured" class="text-sm font-medium hover:text-accent transition-colors">Featured</a>
+                    <a href="#new" class="text-sm font-medium hover:text-accent transition-colors">New</a>
+                    <a href="#popular" class="text-sm font-medium hover:text-accent transition-colors">Popular</a>
+                </div>
+                
+                <!-- Search & Actions -->
+                <div class="flex items-center space-x-4">
+                    <!-- Search Bar -->
+                    <div class="relative hidden md:block">
+                        <input 
+                            type="text" 
+                            id="search-input"
+                            placeholder="Search tools..." 
+                            class="w-64 pl-10 pr-4 py-2 bg-gray-100 dark:bg-dark-800 border border-gray-200 dark:border-gray-700 rounded-[4px] text-sm focus:outline-none focus:ring-2 focus:ring-accent/50 transition-all"
+                        />
+                        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                        
+                        <!-- Search Dropdown -->
+                        <div id="search-dropdown" class="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-dark-800 rounded-[6px] shadow-xl border border-gray-200 dark:border-gray-700 opacity-0 invisible search-dropdown">
+                            <div class="p-3">
+                                <p class="text-xs text-gray-500 dark:text-gray-400 mb-2">Trending Searches</p>
+                                <div class="space-y-1">
+                                    <a href="#" class="block px-3 py-2 text-sm hover:bg-gray-50 dark:hover:bg-dark-700 rounded-[4px] transition-colors">PDF Merger</a>
+                                    <a href="#" class="block px-3 py-2 text-sm hover:bg-gray-50 dark:hover:bg-dark-700 rounded-[4px] transition-colors">BMI Calculator</a>
+                                    <a href="#" class="block px-3 py-2 text-sm hover:bg-gray-50 dark:hover:bg-dark-700 rounded-[4px] transition-colors">Image Compressor</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Dark Mode Toggle -->
+                    <button id="dark-mode-toggle" class="w-10 h-10 flex items-center justify-center rounded-[4px] hover:bg-gray-100 dark:hover:bg-dark-800 transition-colors">
+                        <i class="fas fa-moon dark:hidden"></i>
+                        <i class="fas fa-sun hidden dark:block text-yellow-400"></i>
+                    </button>
+                    
+                    <!-- CTA Button -->
+                    <button class="hidden sm:flex items-center px-4 py-2 bg-primary dark:bg-white text-white dark:text-primary text-sm font-medium rounded-[4px] hover:opacity-90 transition-opacity magnetic-btn">
+                        Explore All Tools
+                    </button>
+                    
+                    <!-- Mobile Menu Button -->
+                    <button id="mobile-menu-btn" class="lg:hidden w-10 h-10 flex items-center justify-center rounded-[4px] hover:bg-gray-100 dark:hover:bg-dark-800 transition-colors">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="mobile-menu fixed inset-0 z-40 bg-white dark:bg-dark-900 lg:hidden">
+        <div class="flex flex-col h-full pt-20 px-6">
+            <div class="space-y-4">
+                <a href="#pdf-tools" class="block text-lg font-medium">PDF Tools</a>
+                <a href="#calculators" class="block text-lg font-medium">Calculators</a>
+                <a href="#image-tools" class="block text-lg font-medium">Image Tools</a>
+                <a href="#text-tools" class="block text-lg font-medium">Text Tools</a>
+                <a href="#developer-tools" class="block text-lg font-medium">Developer Tools</a>
+                <a href="#finance-tools" class="block text-lg font-medium">Finance Tools</a>
+            </div>
+            <button id="close-mobile-menu" class="mt-8 w-10 h-10 self-end flex items-center justify-center rounded-[4px] hover:bg-gray-100 dark:hover:bg-dark-800 transition-colors">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="relative pt-32 pb-20 md:pt-40 md:pb-32 overflow-hidden">
+        <!-- Background Elements -->
+        <div class="absolute inset-0 bg-grid opacity-50"></div>
+        <div class="absolute top-20 left-10 w-72 h-72 bg-accent/20 rounded-full blur-3xl floating"></div>
+        <div class="absolute bottom-20 right-10 w-96 h-96 bg-secondary/20 rounded-full blur-3xl floating-delayed"></div>
+        
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-4xl mx-auto">
+                <!-- Badge -->
+                <div class="reveal inline-flex items-center px-4 py-2 bg-accent/10 dark:bg-accent/20 rounded-[4px] mb-8">
+                    <span class="text-xs font-medium text-accent">✨ New: AI-Powered Tools Now Available</span>
+                </div>
+                
+                <!-- Headline -->
+                <h1 class="reveal text-4xl md:text-6xl lg:text-7xl font-bold leading-tight mb-6">
+                    Everything You Need.<br/>
+                    <span class="gradient-text">One Smart Platform.</span>
+                </h1>
+                
+                <!-- Subheadline -->
+                <p class="reveal text-lg md:text-xl text-gray-600 dark:text-gray-400 mb-10 max-w-2xl mx-auto">
+                    PDF Tools, Calculators, Converters & More. All free, fast, and secure.
+                </p>
+                
+                <!-- Search Bar -->
+                <div class="reveal relative max-w-2xl mx-auto mb-12">
+                    <div class="relative">
+                        <input 
+                            type="text" 
+                            id="hero-search"
+                            placeholder="What do you need help with today?" 
+                            class="w-full pl-14 pr-6 py-4 bg-white dark:bg-dark-800 border border-gray-200 dark:border-gray-700 rounded-[6px] text-base shadow-lg focus:outline-none focus:ring-2 focus:ring-accent/50 transition-all"
+                        />
+                        <i class="fas fa-search absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 text-lg"></i>
+                        <button class="absolute right-3 top-1/2 -translate-y-1/2 px-4 py-2 bg-accent text-white text-sm font-medium rounded-[4px] hover:bg-accent/90 transition-colors">
+                            Search
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Stats -->
+                <div class="reveal grid grid-cols-3 gap-8 max-w-lg mx-auto">
+                    <div>
+                        <p class="text-3xl font-bold gradient-text counter" data-target="100">0</p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">Free Tools</p>
+                    </div>
+                    <div>
+                        <p class="text-3xl font-bold gradient-text counter" data-target="50000">0</p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">Daily Users</p>
+                    </div>
+                    <div>
+                        <p class="text-3xl font-bold gradient-text counter" data-target="1">0</p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">Million+ Tasks</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Floating Cards -->
+            <div class="reveal hidden lg:block mt-20">
+                <div class="grid grid-cols-3 gap-6">
+                    <div class="floating bg-white dark:bg-dark-800 p-6 rounded-[6px] shadow-xl border border-gray-200 dark:border-gray-700">
+                        <div class="w-12 h-12 bg-red-100 dark:bg-red-900/30 rounded-[4px] flex items-center justify-center mb-4">
+                            <i class="fas fa-file-pdf text-red-500 text-xl"></i>
+                        </div>
+                        <p class="font-semibold mb-1">PDF Tools</p>
+                        <p class="text-sm text-gray-500">Merge, Split, Convert</p>
+                    </div>
+                    
+                    <div class="floating-delayed bg-white dark:bg-dark-800 p-6 rounded-[6px] shadow-xl border border-gray-200 dark:border-gray-700" style="animation-delay: 0.5s;">
+                        <div class="w-12 h-12 bg-green-100 dark:bg-green-900/30 rounded-[4px] flex items-center justify-center mb-4">
+                            <i class="fas fa-calculator text-green-500 text-xl"></i>
+                        </div>
+                        <p class="font-semibold mb-1">Calculators</p>
+                        <p class="text-sm text-gray-500">Finance, Health, Math</p>
+                    </div>
+                    
+                    <div class="floating bg-white dark:bg-dark-800 p-6 rounded-[6px] shadow-xl border border-gray-200 dark:border-gray-700" style="animation-delay: 1s;">
+                        <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-[4px] flex items-center justify-center mb-4">
+                            <i class="fas fa-image text-blue-500 text-xl"></i>
+                        </div>
+                        <p class="font-semibold mb-1">Image Tools</p>
+                        <p class="text-sm text-gray-500">Compress, Convert, Edit</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section class="py-20 bg-white dark:bg-dark-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="reveal text-3xl md:text-4xl font-bold mb-4">Browse by Category</h2>
+                <p class="reveal text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">Find the perfect tool for your needs from our extensive collection</p>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+                <!-- Category Card 1 -->
+                <a href="#pdf-tools" class="reveal category-card group bg-gray-50 dark:bg-dark-900 p-6 rounded-[6px] border border-gray-200 dark:border-gray-700 hover:border-accent/50 transition-all">
+                    <div class="w-14 h-14 bg-red-100 dark:bg-red-900/30 rounded-[4px] flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-file-pdf text-red-500 text-2xl"></i>
+                    </div>
+                    <h3 class="font-semibold mb-1">PDF Tools</h3>
+                    <p class="text-sm text-gray-500">50+ Tools</p>
+                </a>
+                
+                <!-- Category Card 2 -->
+                <a href="#calculators" class="reveal category-card group bg-gray-50 dark:bg-dark-900 p-6 rounded-[6px] border border-gray-200 dark:border-gray-700 hover:border-accent/50 transition-all" style="transition-delay: 50ms;">
+                    <div class="w-14 h-14 bg-green-100 dark:bg-green-900/30 rounded-[4px] flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-calculator text-green-500 text-2xl"></i>
+                    </div>
+                    <h3 class="font-semibold mb-1">Calculators</h3>
+                    <p class="text-sm text-gray-500">60+ Tools</p>
+                </a>
+                
+                <!-- Category Card 3 -->
+                <a href="#image-tools" class="reveal category-card group bg-gray-50 dark:bg-dark-900 p-6 rounded-[6px] border border-gray-200 dark:border-gray-700 hover:border-accent/50 transition-all" style="transition-delay: 100ms;">
+                    <div class="w-14 h-14 bg-blue-100 dark:bg-blue-900/30 rounded-[4px] flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-image text-blue-500 text-2xl"></i>
+                    </div>
+                    <h3 class="font-semibold mb-1">Image Tools</h3>
+                    <p class="text-sm text-gray-500">30+ Tools</p>
+                </a>
+                
+                <!-- Category Card 4 -->
+                <a href="#text-tools" class="reveal category-card group bg-gray-50 dark:bg-dark-900 p-6 rounded-[6px] border border-gray-200 dark:border-gray-700 hover:border-accent/50 transition-all" style="transition-delay: 150ms;">
+                    <div class="w-14 h-14 bg-purple-100 dark:bg-purple-900/30 rounded-[4px] flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-font text-purple-500 text-2xl"></i>
+                    </div>
+                    <h3 class="font-semibold mb-1">Text Tools</h3>
+                    <p class="text-sm text-gray-500">25+ Tools</p>
+                </a>
+                
+                <!-- Category Card 5 -->
+                <a href="#ai-tools" class="reveal category-card group bg-gray-50 dark:bg-dark-900 p-6 rounded-[6px] border border-gray-200 dark:border-gray-700 hover:border-accent/50 transition-all" style="transition-delay: 200ms;">
+                    <div class="w-14 h-14 bg-pink-100 dark:bg-pink-900/30 rounded-[4px] flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-robot text-pink-500 text-2xl"></i>
+                    </div>
+                    <h3 class="font-semibold mb-1">AI Tools</h3>
+                    <p class="text-sm text-gray-500">15+ Tools</p>
+                </a>
+                
+                <!-- Category Card 6 -->
+                <a href="#student-tools" class="reveal category-card group bg-gray-50 dark:bg-dark-900 p-6 rounded-[6px] border border-gray-200 dark:border-gray-700 hover:border-accent/50 transition-all" style="transition-delay: 250ms;">
+                    <div class="w-14 h-14 bg-yellow-100 dark:bg-yellow-900/30 rounded-[4px] flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-graduation-cap text-yellow-500 text-2xl"></i>
+                    </div>
+                    <h3 class="font-semibold mb-1">Student Tools</h3>
+                    <p class="text-sm text-gray-500">20+ Tools</p>
+                </a>
+                
+                <!-- Category Card 7 -->
+                <a href="#developer-tools" class="reveal category-card group bg-gray-50 dark:bg-dark-900 p-6 rounded-[6px] border border-gray-200 dark:border-gray-700 hover:border-accent/50 transition-all" style="transition-delay: 300ms;">
+                    <div class="w-14 h-14 bg-cyan-100 dark:bg-cyan-900/30 rounded-[4px] flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-code text-cyan-500 text-2xl"></i>
+                    </div>
+                    <h3 class="font-semibold mb-1">Developer Tools</h3>
+                    <p class="text-sm text-gray-500">35+ Tools</p>
+                </a>
+                
+                <!-- Category Card 8 -->
+                <a href="#finance-tools" class="reveal category-card group bg-gray-50 dark:bg-dark-900 p-6 rounded-[6px] border border-gray-200 dark:border-gray-700 hover:border-accent/50 transition-all" style="transition-delay: 350ms;">
+                    <div class="w-14 h-14 bg-emerald-100 dark:bg-emerald-900/30 rounded-[4px] flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-chart-line text-emerald-500 text-2xl"></i>
+                    </div>
+                    <h3 class="font-semibold mb-1">Finance Tools</h3>
+                    <p class="text-sm text-gray-500">25+ Tools</p>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Tools Section -->
+    <section id="featured" class="py-20 bg-gray-50 dark:bg-dark-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between mb-12">
+                <div>
+                    <h2 class="reveal text-3xl md:text-4xl font-bold mb-2">Featured Tools</h2>
+                    <p class="reveal text-gray-600 dark:text-gray-400">Most popular tools this week</p>
+                </div>
+                <a href="#" class="reveal hidden md:flex items-center text-accent font-medium hover:underline">
+                    View All <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Tool Card 1 -->
+                <div class="reveal tool-card bg-white dark:bg-dark-800 p-6 rounded-[6px] border border-gray-200 dark:border-gray-700 card-glow">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="w-12 h-12 bg-red-100 dark:bg-red-900/30 rounded-[4px] flex items-center justify-center">
+                            <i class="fas fa-file-import text-red-500 text-xl"></i>
+                        </div>
+                        <span class="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-600 text-xs font-medium rounded-[4px]">Popular</span>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">Merge PDF</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Combine multiple PDF files into one document instantly.</p>
+                    <button class="w-full py-2 bg-primary dark:bg-white text-white dark:text-primary text-sm font-medium rounded-[4px] hover:opacity-90 transition-opacity">
+                        Open Tool
+                    </button>
+                </div>
+                
+                <!-- Tool Card 2 -->
+                <div class="reveal tool-card bg-white dark:bg-dark-800 p-6 rounded-[6px] border border-gray-200 dark:border-gray-700 card-glow" style="transition-delay: 50ms;">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="w-12 h-12 bg-green-100 dark:bg-green-900/30 rounded-[4px] flex items-center justify-center">
+                            <i class="fas fa-calculator text-green-500 text-xl"></i>
+                        </div>
+                        <span class="px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-600 text-xs font-medium rounded-[4px]">New</span>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">BMI Calculator</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Calculate your Body Mass Index with detailed health insights.</p>
+                    <button class="w-full py-2 bg-primary dark:bg-white text-white dark:text-primary text-sm font-medium rounded-[4px] hover:opacity-90 transition-opacity">
+                        Open Tool
+                    </button>
+                </div>
+                
+                <!-- Tool Card 3 -->
+                <div class="reveal tool-card bg-white dark:bg-dark-800 p-6 rounded-[6px] border border-gray-200 dark:border-gray-700 card-glow" style="transition-delay: 100ms;">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-[4px] flex items-center justify-center">
+                            <i class="fas fa-compress-arrows-alt text-blue-500 text-xl"></i>
+                        </div>
+                        <span class="px-2 py-1 bg-purple-100 dark:bg-purple-900/30 text-purple-600 text-xs font-medium rounded-[4px]">Hot</span>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">Image Compressor</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Reduce image file size without losing quality.</p>
+                    <button class="w-full py-2 bg-primary dark:bg-white text-white dark:text-primary text-sm font-medium rounded-[4px] hover:opacity-90 transition-opacity">
+                        Open Tool
+                    </button>
+                </div>
+                
+                <!-- Tool Card 4 -->
+                <div class="reveal tool-card bg-white dark:bg-dark-800 p-6 rounded-[6px] border border-gray-200 dark:border-gray-700 card-glow" style="transition-delay: 150ms;">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 rounded-[4px] flex items-center justify-center">
+                            <i class="fas fa-file-word text-purple-500 text-xl"></i>
+                        </div>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">PDF to Word</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Convert PDF documents to editable Word files.</p>
+                    <button class="w-full py-2 bg-primary dark:bg-white text-white dark:text-primary text-sm font-medium rounded-[4px] hover:opacity-90 transition-opacity">
+                        Open Tool
+                    </button>
+                </div>
+                
+                <!-- Tool Card 5 -->
+                <div class="reveal tool-card bg-white dark:bg-dark-800 p-6 rounded-[6px] border border-gray-200 dark:border-gray-700 card-glow" style="transition-delay: 200ms;">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="w-12 h-12 bg-yellow-100 dark:bg-yellow-900/30 rounded-[4px] flex items-center justify-center">
+                            <i class="fas fa-percentage text-yellow-500 text-xl"></i>
+                        </div>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">GST Calculator</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Calculate GST amounts for any product or service.</p>
+                    <button class="w-full py-2 bg-primary dark:bg-white text-white dark:text-primary text-sm font-medium rounded-[4px] hover:opacity-90 transition-opacity">
+                        Open Tool
+                    </button>
+                </div>
+                
+                <!-- Tool Card 6 -->
+                <div class="reveal tool-card bg-white dark:bg-dark-800 p-6 rounded-[6px] border border-gray-200 dark:border-gray-700 card-glow" style="transition-delay: 250ms;">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="w-12 h-12 bg-cyan-100 dark:bg-cyan-900/30 rounded-[4px] flex items-center justify-center">
+                            <i class="fas fa-code text-cyan-500 text-xl"></i>
+                        </div>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">JSON Formatter</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Beautify and validate JSON data instantly.</p>
+                    <button class="w-full py-2 bg-primary dark:bg-white text-white dark:text-primary text-sm font-medium rounded-[4px] hover:opacity-90 transition-opacity">
+                        Open Tool
+                    </button>
+                </div>
+            </div>
+            
+            <div class="mt-8 text-center md:hidden">
+                <a href="#" class="inline-flex items-center text-accent font-medium hover:underline">
+                    View All Tools <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- PDF Tools Section -->
+    <section id="pdf-tools" class="py-20 bg-white dark:bg-dark-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="reveal text-3xl md:text-4xl font-bold mb-4">PDF Tools</h2>
+                <p class="reveal text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">Complete suite of PDF manipulation tools</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- PDF Tool 1 -->
+                <div class="reveal tool-card bg-gray-50 dark:bg-dark-900 p-6 rounded-[6px] border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-[4px] flex items-center justify-center mr-4">
+                            <i class="fas fa-object-group text-red-500"></i>
+                        </div>
+                        <h3 class="font-semibold">Merge PDF</h3>
+                    </div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Combine multiple PDFs into one file</p>
+                    <button class="text-accent text-sm font-medium hover:underline">Use Tool →</button>
+                </div>
+                
+                <!-- PDF Tool 2 -->
+                <div class="reveal tool-card bg-gray-50 dark:bg-dark-900 p-6 rounded-[6px] border border-gray-200 dark:border-gray-700" style="transition-delay: 50ms;">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-[4px] flex items-center justify-center mr-4">
+                            <i class="fas fa-cut text-red-500"></i>
+                        </div>
+                        <h3 class="font-semibold">Split PDF</h3>
+                    </div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Extract pages from PDF files</p>
+                    <button class="text-accent text-sm font-medium hover:underline">Use Tool →</button>
+                </div>
+                
+                <!-- PDF Tool 3 -->
+                <div class="reveal tool-card bg-gray-50 dark:bg-dark-900 p-6 rounded-[6px] border border-gray-200 dark:border-gray-700" style="transition-delay: 100ms;">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-[4px] flex items-center justify-center mr-4">
+                            <i class="fas fa-compress text-red-500"></i>
+                        </div>
+                        <h3 class="font-semibold">Compress PDF</h3>
+                    </div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Reduce PDF file size</p>
+                    <button class="text-accent text-sm font-medium hover:underline">Use Tool →</button>
+                </div>
+                
+                <!-- PDF Tool 4 -->
+                <div class="reveal tool-card bg-gray-50 dark:bg-dark-900 p-6 rounded-[6px] border border-gray-200 dark:border-gray-700" style="transition-delay: 150ms;">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-[4px] flex items-center justify-center mr-4">
+                            <i class="fas fa-file-word text-red-500"></i>
+                        </div>
+                        <h3 class="font-semibold">PDF to Word</h3>
+                    </div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Convert PDF to DOCX format</p>
+                    <button class="text-accent text-sm font-medium hover:underline">Use Tool →</button>
+                </div>
+                
+                <!-- PDF Tool 5 -->
+                <div class="reveal tool-card bg-gray-50 dark:bg-dark-900 p-6 rounded-[6px] border border-gray-200 dark:border-gray-700" style="transition-delay: 200ms;">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-[4px] flex items-center justify-center mr-4">
+                            <i class="fas fa-file-pdf text-red-500"></i>
+                        </div>
+                        <h3 class="font-semibold">Word to PDF</h3>
+                    </div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Convert DOCX to PDF format</p>
+                    <button class="text-accent text-sm font-medium hover:underline">Use Tool →</button>
+                </div>
+                
+                <!-- PDF Tool 6 -->
+                <div class="reveal tool-card bg-gray-50 dark:bg-dark-900 p-6 rounded-[6px] border border-gray-200 dark:border-gray-700" style="transition-delay: 250ms;">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-[4px] flex items-center justify-center mr-4">
+                            <i class="fas fa-image text-red-500"></i>
+                        </div>
+                        <h3 class="font-semibold">JPG to PDF</h3>
+                    </div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Convert images to PDF</p>
+                    <button class="text-accent text-sm font-medium hover:underline">Use Tool →</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Calculators Section -->
+    <section id="calculators" class="py-20 bg-gray-50 dark:bg-dark-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="reveal text-3xl md:text-4xl font-bold mb-4">Calculator Tools</h2>
+                <p class="reveal text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">Smart calculators for everyday calculations</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Calculator 1 -->
+                <div class="reveal tool-card bg-white dark:bg-dark-800 p-6 rounded-[6px] border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-[4px] flex items-center justify-center mr-4">
+                            <i class="fas fa-heartbeat text-green-500"></i>
+                        </div>
+                        <h3 class="font-semibold">BMI Calculator</h3>
+                    </div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Calculate Body Mass Index</p>
+                    <button class="text-accent text-sm font-medium hover:underline">Use Tool →</button>
+                </div>
+                
+                <!-- Calculator 2 -->
+                <div class="reveal tool-card bg-white dark:bg-dark-800 p-6 rounded-[6px] border border-gray-200 dark:border-gray-700" style="transition-delay: 50ms;">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-[4px] flex items-center justify-center mr-4">
+                            <i class="fas fa-birthday-cake text-green-500"></i>
+                        </div>
+                        <h3 class="font-semibold">Age Calculator</h3>
+                    </div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Calculate exact age</p>
+                    <button class="text-accent text-sm font-medium hover:underline">Use Tool →</button>
+                </div>
+                
+                <!-- Calculator 3 -->
+                <div class="reveal tool-card bg-white dark:bg-dark-800 p-6 rounded-[6px] border border-gray-200 dark:border-gray-700" style="transition-delay: 100ms;">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-[4px] flex items-center justify-center mr-4">
+                            <i class="fas fa-home text-green-500"></i>
+                        </div>
+                        <h3 class="font-semibold">EMI Calculator</h3>
+                    </div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Calculate loan EMI</p>
+                    <button class="text-accent text-sm font-medium hover:underline">Use Tool →</button>
+                </div>
+                
+                <!-- Calculator 4 -->
+                <div class="reveal tool-card bg-white dark:bg-dark-800 p-6 rounded-[6px] border border-gray-200 dark:border-gray-700" style="transition-delay: 150ms;">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-[4px] flex items-center justify-center mr-4">
+                            <i class="fas fa-percent text-green-500"></i>
+                        </div>
+                        <h3 class="font-semibold">GST Calculator</h3>
+                    </div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Calculate GST amount</p>
+                    <button class="text-accent text-sm font-medium hover:underline">Use Tool →</button>
+                </div>
+                
+                <!-- Calculator 5 -->
+                <div class="reveal tool-card bg-white dark:bg-dark-800 p-6 rounded-[6px] border border-gray-200 dark:border-gray-700" style="transition-delay: 200ms;">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-[4px] flex items-center justify-center mr-4">
+                            <i class="fas fa-chart-pie text-green-500"></i>
+                        </div>
+                        <h3 class="font-semibold">Percentage Calculator</h3>
+                    </div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Calculate percentages</p>
+                    <button class="text-accent text-sm font-medium hover:underline">Use Tool →</button>
+                </div>
+                
+                <!-- Calculator 6 -->
+                <div class="reveal tool-card bg-white dark:bg-dark-800 p-6 rounded-[6px] border border-gray-200 dark:border-gray-700" style="transition-delay: 250ms;">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-[4px] flex items-center justify-center mr-4">
+                            <i class="fas fa-flask text-green-500"></i>
+                        </div>
+                        <h3 class="font-semibold">Scientific Calculator</h3>
+                    </div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Advanced mathematical calculations</p>
+                    <button class="text-accent text-sm font-medium hover:underline">Use Tool →</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive BMI Calculator Demo -->
+    <section class="py-20 bg-white dark:bg-dark-800">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="reveal bg-gray-50 dark:bg-dark-900 p-8 md:p-12 rounded-[8px] border border-gray-200 dark:border-gray-700">
+                <div class="text-center mb-8">
+                    <h2 class="text-2xl md:text-3xl font-bold mb-2">Try Our BMI Calculator</h2>
+                    <p class="text-gray-600 dark:text-gray-400">See our calculators in action</p>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium mb-2">Weight (kg)</label>
+                            <input type="number" id="bmi-weight" placeholder="70" class="w-full px-4 py-3 bg-white dark:bg-dark-800 border border-gray-200 dark:border-gray-700 rounded-[4px] focus:outline-none focus:ring-2 focus:ring-accent/50"/>
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium mb-2">Height (cm)</label>
+                            <input type="number" id="bmi-height" placeholder="175" class="w-full px-4 py-3 bg-white dark:bg-dark-800 border border-gray-200 dark:border-gray-700 rounded-[4px] focus:outline-none focus:ring-2 focus:ring-accent/50"/>
+                        </div>
+                        <button onclick="calculateBMI()" class="w-full py-3 bg-accent text-white font-medium rounded-[4px] hover:bg-accent/90 transition-colors">
+                            Calculate BMI
+                        </button>
+                    </div>
+                    
+                    <div class="flex flex-col items-center justify-center">
+                        <div id="bmi-result" class="hidden">
+                            <div class="w-32 h-32 rounded-full border-8 border-accent flex items-center justify-center mb-4">
+                                <span id="bmi-value" class="text-3xl font-bold">0</span>
+                            </div>
+                            <p id="bmi-category" class="text-lg font-semibold text-center"></p>
+                        </div>
+                        <div id="bmi-placeholder" class="text-center text-gray-400">
+                            <i class="fas fa-calculator text-4xl mb-2"></i>
+                            <p>Enter your details to see results</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-primary dark:bg-dark-900 text-white py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8 mb-12">
+                <div class="col-span-2 lg:col-span-2">
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="w-10 h-10 bg-gradient-to-br from-accent to-secondary rounded-[4px] flex items-center justify-center">
+                            <i class="fas fa-bolt text-white text-lg"></i>
+                        </div>
+                        <span class="text-xl font-bold">Toolvia</span>
+                    </div>
+                    <p class="text-gray-400 mb-6 max-w-sm">Premium multi-tools platform for everyone. Free, fast, and secure.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="w-10 h-10 bg-white/10 rounded-[4px] flex items-center justify-center hover:bg-accent transition-colors">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-white/10 rounded-[4px] flex items-center justify-center hover:bg-accent transition-colors">
+                            <i class="fab fa-github"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-white/10 rounded-[4px] flex items-center justify-center hover:bg-accent transition-colors">
+                            <i class="fab fa-discord"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4">PDF Tools</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors">Merge PDF</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Split PDF</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Compress PDF</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">PDF to Word</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4">Calculators</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors">BMI Calculator</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Age Calculator</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">EMI Calculator</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">GST Calculator</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4">Company</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors">About Us</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Contact</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Terms of Service</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="pt-8 border-t border-white/10 text-center text-sm text-gray-400">
+                <p>&copy; 2024 Toolvia. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Register GSAP plugins
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Dark Mode Toggle
+        const darkModeToggle = document.getElementById('dark-mode-toggle');
+        const html = document.documentElement;
+        
+        // Check for saved preference
+        if (localStorage.getItem('darkMode') === 'true') {
+            html.classList.add('dark');
+        }
+        
+        darkModeToggle.addEventListener('click', () => {
+            html.classList.toggle('dark');
+            localStorage.setItem('darkMode', html.classList.contains('dark'));
+        });
+
+        // Mobile Menu
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const closeMobileMenuBtn = document.getElementById('close-mobile-menu');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.add('active');
+        });
+        
+        closeMobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.remove('active');
+        });
+
+        // Search Functionality
+        const searchInput = document.getElementById('search-input');
+        const heroSearch = document.getElementById('hero-search');
+        const searchDropdown = document.getElementById('search-dropdown');
+        
+        [searchInput, heroSearch].forEach(input => {
+            input.addEventListener('focus', () => {
+                searchDropdown.classList.remove('opacity-0', 'invisible');
+                searchDropdown.classList.add('opacity-100', 'visible');
+            });
+            
+            input.addEventListener('blur', () => {
+                setTimeout(() => {
+                    searchDropdown.classList.remove('opacity-100', 'visible');
+                    searchDropdown.classList.add('opacity-0', 'invisible');
+                }, 200);
+            });
+        });
+
+        // Navbar Scroll Effect
+        const navbar = document.getElementById('navbar');
+        let lastScroll = 0;
+        
+        window.addEventListener('scroll', () => {
+            const currentScroll = window.pageYOffset;
+            
+            if (currentScroll > 50) {
+                navbar.classList.add('shadow-lg');
+            } else {
+                navbar.classList.remove('shadow-lg');
+            }
+            
+            lastScroll = currentScroll;
+        });
+
+        // GSAP Animations
+        // Hero Section Reveal
+        gsap.utils.toArray('.reveal').forEach((element, index) => {
+            gsap.fromTo(element, 
+                { opacity: 0, y: 50 },
+                {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.8,
+                    delay: index * 0.1,
+                    ease: 'power3.out',
+                    scrollTrigger: {
+                        trigger: element,
+                        start: 'top 85%',
+                    }
+                }
+            );
+        });
+
+        // Counter Animation
+        const counters = document.querySelectorAll('.counter');
+        
+        ScrollTrigger.create({
+            trigger: '.counter',
+            start: 'top 85%',
+            onEnter: () => {
+                counters.forEach(counter => {
+                    const target = parseInt(counter.getAttribute('data-target'));
+                    const suffix = target >= 1000000 ? 'M+' : target >= 1000 ? '+' : '';
+                    const displayValue = target >= 1000000 ? 1 : target;
+                    
+                    gsap.to(counter, {
+                        innerHTML: displayValue,
+                        duration: 2,
+                        snap: { innerHTML: 1 },
+                        ease: 'power2.out',
+                        onUpdate: function() {
+                            counter.innerHTML = Math.ceil(this.targets()[0].innerHTML) + suffix;
+                        }
+                    });
+                });
+            },
+            once: true
+        });
+
+        // Stagger Animation for Category Cards
+        gsap.from('.category-card', {
+            opacity: 0,
+            y: 50,
+            duration: 0.6,
+            stagger: 0.1,
+            ease: 'power3.out',
+            scrollTrigger: {
+                trigger: '.category-card',
+                start: 'top 85%',
+            }
+        });
+
+        // Tool Cards Animation
+        gsap.from('.tool-card', {
+            opacity: 0,
+            y: 30,
+            duration: 0.5,
+            stagger: 0.05,
+            ease: 'power2.out',
+            scrollTrigger: {
+                trigger: '.tool-card',
+                start: 'top 90%',
+            }
+        });
+
+        // BMI Calculator
+        function calculateBMI() {
+            const weight = parseFloat(document.getElementById('bmi-weight').value);
+            const height = parseFloat(document.getElementById('bmi-height').value);
+            
+            if (!weight || !height) {
+                alert('Please enter valid weight and height');
+                return;
+            }
+            
+            const heightInMeters = height / 100;
+            const bmi = (weight / (heightInMeters * heightInMeters)).toFixed(1);
+            
+            let category = '';
+            let color = '';
+            
+            if (bmi < 18.5) {
+                category = 'Underweight';
+                color = 'text-yellow-500';
+            } else if (bmi < 25) {
+                category = 'Normal Weight';
+                color = 'text-green-500';
+            } else if (bmi < 30) {
+                category = 'Overweight';
+                color = 'text-orange-500';
+            } else {
+                category = 'Obese';
+                color = 'text-red-500';
+            }
+            
+            document.getElementById('bmi-placeholder').classList.add('hidden');
+            document.getElementById('bmi-result').classList.remove('hidden');
+            
+            gsap.from('#bmi-result', {
+                opacity: 0,
+                scale: 0.8,
+                duration: 0.5,
+                ease: 'back.out(1.7)'
+            });
+            
+            document.getElementById('bmi-value').textContent = bmi;
+            document.getElementById('bmi-category').textContent = category;
+            document.getElementById('bmi-category').className = `text-lg font-semibold text-center ${color}`;
+        }
+
+        // Magnetic Button Effect
+        const magneticBtns = document.querySelectorAll('.magnetic-btn');
+        
+        magneticBtns.forEach(btn => {
+            btn.addEventListener('mousemove', (e) => {
+                const rect = btn.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                
+                gsap.to(btn, {
+                    x: x * 0.3,
+                    y: y * 0.3,
+                    duration: 0.3,
+                    ease: 'power2.out'
+                });
+            });
+            
+            btn.addEventListener('mouseleave', () => {
+                gsap.to(btn, {
+                    x: 0,
+                    y: 0,
+                    duration: 0.5,
+                    ease: 'elastic.out(1, 0.5)'
+                });
+            });
+        });
+
+        // Smooth Scroll for Anchor Links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Add hover effect to cards
+        document.querySelectorAll('.card-glow').forEach(card => {
+            card.addEventListener('mouseenter', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const glow = document.createElement('div');
+                glow.style.position = 'absolute';
+                glow.style.width = '200px';
+                glow.style.height = '200px';
+                glow.style.background = 'radial-gradient(circle, rgba(79, 70, 229, 0.15) 0%, transparent 70%)';
+                glow.style.borderRadius = '50%';
+                glow.style.pointerEvents = 'none';
+                glow.style.transform = 'translate(-50%, -50%)';
+                glow.style.left = x + 'px';
+                glow.style.top = y + 'px';
+                
+                card.appendChild(glow);
+                
+                gsap.to(glow, {
+                    opacity: 1,
+                    duration: 0.3
+                });
+            });
+            
+            card.addEventListener('mouseleave', (e) => {
+                const glow = card.querySelector('div:last-child');
+                if (glow && glow.style.background.includes('radial-gradient')) {
+                    gsap.to(glow, {
+                        opacity: 0,
+                        duration: 0.3,
+                        onComplete: () => glow.remove()
+                    });
+                }
+            });
+        });
+
+        console.log('🚀 Toolvia loaded successfully!');
+    </script>
+</body>
+</html>
